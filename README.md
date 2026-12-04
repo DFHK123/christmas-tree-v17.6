@@ -1,35 +1,32 @@
 # christmas-tree-v17.6
 
-单文件圣诞树动画页，纯 Canvas 绘制，无任何外部依赖，可直接放到 GitHub Pages。
+单文件圣诞树，纯 Canvas 绘制，无任何外部依赖，直接部署在 GitHub Pages。
 
-## 直接打开
-
-双击 `index.html`，或拖进浏览器即可。
+在线地址：https://dfhk123.github.io/christmas-tree-v17.6/
 
 ## 交互
 
-- 自动旋转的三维粒子圣诞树，彩灯沿螺旋缠绕并呼吸闪烁
-- 全屏飘雪 + 星空 + 树下积雪
-- 点击 / 轻触画面，会从点击处散出金色火花许愿
-- 自适应手机与桌面，竖屏横屏都居中
+| 操作 | 效果 |
+| --- | --- |
+| 拖动 | 手动旋转圣诞树，松手后有惯性，1.6 秒后回到自动旋转 |
+| 滚轮 / 双指捏合 | 缩放，0.8× ~ 1.35× |
+| 点击 / 轻触 | 在落点撒出金色火花许愿 |
+| 双击 | 缩放复位 |
+| 空格 | 暂停 / 继续自动旋转 |
+| C | 切换配色（暖金 / 冰蓝 / 玫紫） |
+| B | 撒一把雪 |
+| R | 重置缩放 |
+| +/- | 手动缩放 |
 
-## 部署到 GitHub Pages
+右上角三个按钮对应：暂停旋转、切换配色、撒雪。
 
-1. 在 GitHub 新建仓库，例如 `christmas-tree-v17.6`（Public）
-2. 把 `index.html` 上传到仓库根目录
-3. 仓库 → Settings → Pages → Source 选 `Deploy from a branch`，分支 `main`、目录 `/ (root)`，保存
-4. 等 1 分钟左右，访问 `https://<你的用户名>.github.io/christmas-tree-v17.6/`
+## 实现要点
 
-本地用命令行推送也可以：
-
-```bash
-git init
-git add index.html
-git commit -m "christmas tree v17.6"
-git branch -M main
-git remote add origin https://github.com/<你的用户名>/christmas-tree-v17.6.git
-git push -u origin main
-```
+- `rot` 是当前角度，拖动时按 `dx * 0.006` 累加，同时记录角速度 `rotVel`，松手后按 `pow(0.05, dt)` 衰减形成惯性
+- 缩放只改 `zoom`，每帧用 `U = unit * zoom` 参与所有投影计算，所以树、星、地面光晕一起缩放
+- 双指缩放用 `pointers` 这张 PointerEvent 表记录触点，两指距离比直接换算成 `zoom`
+- 点击与拖动用位移阈值 `8px` 区分，避免拖动结束误触发火花
+- 彩灯颜色存在 `THEMES[themeIndex].lights`，切换时只重设每颗灯的 `color`，不重建点云
 
 ## 自定义
 
@@ -39,8 +36,7 @@ git push -u origin main
 | --- | --- |
 | `R0` | 树的宽度比例（越大越胖） |
 | `TURNS` | 彩灯缠绕圈数 |
-| `LIGHT_RGB` | 彩灯配色数组 |
+| `THEMES` | 三套配色，改 `lights` 数组即换灯色，改 `sky` 换夜空 |
 | `n = 2600` | 枝叶粒子密度，低端设备可调小 |
-| `.caption h1` | 标题文字与配色 |
 
-标题文案、年份都在 HTML 里直接改。
+标题文案在 HTML 的 `.caption` 里直接改。
